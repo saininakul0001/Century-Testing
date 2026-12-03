@@ -1,0 +1,7 @@
+var mic=null,voiceCalls=new Map(),voicePending=false;
+function setupVoice(){peer.on('call',call=>{if(!mic||!V?.players.some(p=>p.voiceId===call.peer)){call.close();return}if(voiceCalls.has(call.peer)){if(peer.id<call.peer){call.close();return}voiceCalls.get(call.peer).close();voiceCalls.delete(call.peer)}attachVoice(call);call.answer(mic)})}
+function attachVoice(call){voiceCalls.set(call.peer,call);let audio=document.createElement('audio');audio.autoplay=true;audio.hidden=true;document.body.appendChild(audio);call.on('stream',stream=>{audio.srcObject=stream;audio.play().catch(()=>{})});let cleanup=()=>{if(voiceCalls.get(call.peer)===call)voiceCalls.delete(call.peer);audio.remove()};call.on('close',cleanup);call.on('error',cleanup)}
+function syncVoice(){if(!mic||!peer?.id||!V)return;let ids=V.players.map(p=>p.voiceId).filter(id=>id&&id!==peer.id);for(let [id,c] of voiceCalls)if(!ids.includes(id))c.close();for(let id of ids)if(!voiceCalls.has(id)){try{attachVoice(peer.call(id,mic))}catch(e){}}}
+async function toggleVoice(){if(voicePending)return;if(mic){mic.getTracks().forEach(t=>t.stop());mic=null;for(let c of voiceCalls.values())c.close();voiceCalls.clear();render();return}voicePending=true;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});syncVoice();render()}catch(e){toast('Microphone unavailable or permission denied')}finally{voicePending=false}}
+
+setInterval(()=>{if(mic&&V&&!reconnectUntil)syncVoice()},5000);
