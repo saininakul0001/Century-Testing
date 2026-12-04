@@ -13,22 +13,22 @@ function tryPeer(){
  p.on('open',()=>{if(!active())return;clearTimeout(networkTimeout);connecting=false;try{push()}catch(e){V=null;networkFail('Lobby initialization failed: '+e.message)}});
  p.on('error',e=>{if(!active())return;if(connecting&&e.type==='unavailable-id'&&n<4){disposePeer();attempt(n+1);return}if(connecting)networkFail('Room creation failed: '+(e.type||e.message||'unknown error'));else toast('Network error: '+(e.type||e.message))});
  p.on('disconnected',()=>{if(active()&&!connecting&&!p.destroyed)try{p.reconnect()}catch(e){toast('Room server disconnected')}});
- p.on('connection',cn=>{if(!active())return;cn.on('data',m=>onData(cn,m));cn.on('close',()=>onClose(cn));cn.on('error',()=>onClose(cn))});
+ const incoming=new Set();p.on('connection',cn=>{if(!active()||incoming.size>=20){cn.close();return}incoming.add(cn);const expiry=setTimeout(()=>{if(!G.players.some(q=>q.conn===cn))cn.close()},10000);cn.on('data',m=>onData(cn,m));const closed=()=>{clearTimeout(expiry);incoming.delete(cn);onClose(cn)};cn.on('close',closed);cn.on('error',closed)});
  try{setupVoice()}catch(e){console.warn('Voice initialization failed',e)}
  }
  networkTimeout=setTimeout(()=>{if(epoch===networkEpoch&&connecting)networkFail('Room server did not respond within 25 seconds. Signalling connection failed.')},25000);attempt(0)
 }
 function joinRoom(code){
- if(connecting)return;host=false;room=code.toUpperCase().trim();if(!/^[A-Z2-9]{5}$/.test(room)){toast('Enter a valid room code');return}
+ if(connecting)return;host=false;room=code.toUpperCase().trim();if(!roomValid(room)){toast('Enter a valid room code');return}
  const epoch=beginNetwork('Connecting to signalling server…');if(typeof Peer!=='function'){networkFail('PeerJS library failed to load. Reload the page.');return}
- let storageKey='century-rejoin-'+room;joinKey=Array.from({length:4},()=>rand(4294967296).toString(16).padStart(8,'0')).join('');try{joinKey=sessionStorage.getItem(storageKey)||joinKey;sessionStorage.setItem(storageKey,joinKey)}catch(e){}
+ let storageKey=typeof location!=='undefined'&&/\/Century-Testing(?:\/|$)/i.test(location.pathname)?'testing-rejoin-'+room:'century-rejoin-'+room;joinKey=Array.from({length:4},()=>rand(4294967296).toString(16).padStart(8,'0')).join('');try{joinKey=sessionStorage.getItem(storageKey)||joinKey;sessionStorage.setItem(storageKey,joinKey)}catch(e){}
  let p;try{p=peer=new Peer()}catch(e){networkFail('Join initialization failed: '+e.message);return}const active=()=>epoch===networkEpoch&&peer===p;
  let inFlight=false;
  function retry(){clearTimeout(retryT);if(active()&&reconnectUntil&&Date.now()<reconnectUntil)retryT=setTimeout(()=>{if(!active())return;try{if(p.disconnected)p.reconnect();else connect()}catch(e){retry()}},2000)}
  function lost(c){if(!active()||conn!==c)return;inFlight=false;conn=null;clearPending();if(connecting){networkFail('Room connection closed before joining.');return}if(V){if(!reconnectUntil)reconnectUntil=Date.now()+60000;render();retry()}}
  function connect(){if(!active()||p.destroyed||p.disconnected||conn?.open||inFlight)return;inFlight=true;if(connecting)stage('Room server connected. Contacting host…');let c;try{c=p.connect('century-'+room,{reliable:true});conn=c}catch(e){inFlight=false;if(connecting)networkFail('Host connection failed: '+e.message);else retry();return}
  c.on('open',()=>{if(!active()||conn!==c)return;inFlight=false;if(connecting)stage('Host connected. Waiting for room approval…');try{c.send({t:'join',name,avatar,key:joinKey})}catch(e){lost(c)}});
- c.on('data',m=>{if(!active()||conn!==c||!m)return;if(m.t==='state'){connecting=false;clearTimeout(networkTimeout);reconnectUntil=0;clearTimeout(retryT);if(pendingAction&&(m.token!==pendingAction.token||m.pause||m.ended))clearPending();V=m;render()}else if(m.t==='actResult'){if(pendingAction&&m.request===pendingAction.request){clearPending();render();if(m.error)toast(m.error)}}else if(m.t==='chat')receiveChat(m);else if(m.t==='err'){if(connecting)networkFail(m.m);else{toast(m.m);if(m.m==='Session already active'){lost(c);try{c.close()}catch(e){}}}}});
+ c.on('data',m=>{if(!active()||conn!==c||!m)return;if(m.t==='state'){m=safeState(m);if(!m||m.room!==room){toast('Invalid room state ignored');return}connecting=false;clearTimeout(networkTimeout);reconnectUntil=0;clearTimeout(retryT);if(pendingAction&&(m.token!==pendingAction.token||m.pause||m.ended))clearPending();V=m;render()}else if(m.t==='actResult'){if(pendingAction&&m.request===pendingAction.request){clearPending();render();if(m.error)toast(m.error)}}else if(m.t==='chat')receiveChat(m);else if(m.t==='err'){if(connecting)networkFail(m.m);else{toast(m.m);if(m.m==='Session already active'){lost(c);try{c.close()}catch(e){}}else if(m.m==='Reconnection expired'){reconnectUntil=Date.now();render()}}}});
  c.on('close',()=>lost(c));c.on('error',()=>lost(c));}
  p.on('error',e=>{if(!active())return;if(connecting)networkFail('Join failed: '+(e.type||e.message||'unknown error'));else{toast('Network error: '+(e.type||e.message));retry()}});p.on('open',connect);p.on('disconnected',()=>{if(active()&&reconnectUntil)retry()});
  networkTimeout=setTimeout(()=>{if(active()&&connecting)networkFail('Join timed out: '+networkStage)},25000);try{setupVoice()}catch(e){console.warn('Voice initialization failed',e)}

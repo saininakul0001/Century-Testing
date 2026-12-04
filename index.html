@@ -1,23 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Century 2.8</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js; style-src 'self' 'unsafe-inline'; connect-src 'self' https: wss:; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Century 3.0</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<link rel="stylesheet" href="style.css?v=281"></head>
-<body><nav class="site-nav" aria-label="Table preferences"><select aria-label="Table theme" onchange="document.body.dataset.theme=this.value"><option value="green">Green felt</option><option value="blue">Royal blue</option><option value="black">Black gold</option></select><select aria-label="Card back" onchange="document.body.dataset.back=this.value"><option value="red">Ruby back</option><option value="blue">Blue back</option><option value="gold">Gold back</option></select><button type="button" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})">Fullscreen</button><label class="nav-toggle"><input type="checkbox" onchange="document.body.classList.toggle('lowfx',this.checked)"> Reduced effects</label><a href="privacy.html">Privacy &amp; terms</a></nav><main id="app"></main>
+<link rel="stylesheet" href="style.css?v=300"><meta name="theme-color" content="#152720"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Century"></head>
+<body><nav class="site-nav" aria-label="Table preferences"><select aria-label="Table theme" id="themeSelect"><option value="green">Green felt</option><option value="blue">Royal blue</option><option value="black">Black gold</option></select><select aria-label="Card back" id="backSelect"><option value="red">Ruby back</option><option value="blue">Blue back</option><option value="gold">Gold back</option></select><button type="button" id="fullscreenBtn">Fullscreen</button><label class="nav-toggle"><input type="checkbox" id="lowfxToggle"> Reduced effects</label><a href="privacy.html">Privacy &amp; terms</a><button id="pwaInstallBtn" type="button" hidden>Install app</button></nav><div id="offlineBanner" role="status" aria-live="polite" class="pwa-banner" hidden>Offline — computer matches and scorekeeper available.</div><div id="pwaUpdateBar" role="status" aria-live="polite" class="pwa-banner" hidden>Update ready. Close all Century windows and reopen to apply safely.</div><main id="app"></main>
 <aside id="voicePanel" aria-label="Voice chat" data-state="disconnected" hidden><div id="voiceBar" inert aria-hidden="true"><button id="voiceJoin" type="button">Join</button><button id="voiceMute" type="button" hidden>Mute</button><button id="voiceDeafen" type="button" hidden>Deafen</button><button id="voicePlay" type="button" hidden>Enable audio</button><button id="voiceLeave" type="button" hidden>Leave</button></div><button id="voiceToggle" type="button" aria-expanded="false" aria-controls="voiceBar" aria-label="Voice chat: disconnected"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/><path id="voiceSlash" d="M3 3l18 18"/></svg></button><span id="voiceStatus" class="sr-only" role="status"></span><div id="voiceAudio" hidden></div></aside><div id="floatingDock">
 
-<aside id="roomChat" hidden><button id="chatToggle" type="button">Room chat</button><div id="chatBody" hidden><div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Message room" aria-label="Chat message" required><button type="submit">Send</button></form></div></aside></div><div id="toast" role="status" aria-live="polite"></div><script src="common.js?v=281"></script>
-<script src="engine.js?v=281"></script>
-<script src="ai.js?v=281"></script>
-<script src="sync.js?v=281"></script>
-<script src="settings.js?v=281"></script>
-<script src="stats.js?v=281"></script>
-<script src="lobby.js?v=281"></script>
-<script src="multiplayer.js?v=281"></script>
-<script src="reconnect.js?v=281"></script>
-<script src="network.js?v=281"></script>
-<script src="cards.js?v=281"></script>
-<script src="voice.js?v=281"></script>
-<script src="chat.js?v=281"></script><script src="ui.js?v=281"></script></body></html>
+<aside id="roomChat" hidden><button id="chatToggle" type="button">Room chat</button><div id="chatBody" hidden><div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Message room" aria-label="Chat message" required><button type="submit">Send</button></form></div></aside></div><div id="toast" role="status" aria-live="polite"></div><script src="common.js?v=300"></script>
+<script src="engine.js?v=300"></script>
+<script src="ai.js?v=300"></script>
+<script src="sync.js?v=300"></script>
+<script src="settings.js?v=300"></script>
+<script src="stats.js?v=300"></script>
+<script src="lobby.js?v=300"></script>
+<script src="multiplayer.js?v=300"></script>
+<script src="reconnect.js?v=300"></script>
+<script src="network.js?v=300"></script>
+<script src="cards.js?v=300"></script>
+<script src="voice.js?v=300"></script>
+<script src="chat.js?v=300"></script><script src="qr.js?v=300"></script><script src="invite.js?v=300"></script><script src="ui.js?v=300"></script><script src="pwa.js?v=300"></script></body></html>
 

@@ -8,9 +8,9 @@ function options(h){
   }
   return o
 }
-function chooseMove(hand,last,cfg,deckN,discardN){
+function chooseMove(hand,last,cfg,deckN,discardN,allowShow=true){
  let t=total(hand),opts=options(hand),difficulty=cfg.difficulty;
- if(t<=cfg.show)return {t:'show'};
+ if(allowShow&&t<=cfg.show)return {t:'show'};
  let candidates=[];let sources=last.map(c=>({src:'last',take:cid(c),cost:val(c)}));
  if(deckN||discardN||last.length)sources.push({src:'deck',cost:85/13});
  for(let o of opts)for(let src of sources){
@@ -29,4 +29,4 @@ function chooseMove(hand,last,cfg,deckN,discardN){
  if(fresh.length&&rand(100)<(difficulty==='easy'?30: difficulty==='medium'?20:12))return fresh[rand(Math.min(3,fresh.length))].move;
  let pool=candidates.filter(x=>x.utility>=candidates[0].utility-(difficulty==='easy'?4:difficulty==='medium'?1:0));return pool[rand(pool.length)].move;
 }
-function botMove(){let i=G.turn;return act(i,chooseMove(G.players[i].hand,G.last,G.cfg,G.deck.length,G.discard.length))}
+function botMove(allowShow=true){let i=G.turn;return act(i,chooseMove(G.players[i].hand,G.last,G.cfg,G.deck.length,G.discard.length,allowShow))}

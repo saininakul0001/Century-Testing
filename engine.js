@@ -22,7 +22,7 @@ function drawDeck(){if(!G.deck.length){G.deck=shuffle(G.discard);G.discard=[]}re
 function doShow(pi){
   var h=G.players.map(p=>total(p.hand)),r=score(pi,h);
   G.players.forEach((p,i)=>p.score+=r.pts[i]); var st=G.players[pi].stats||(G.players[pi].stats={ok:0,cut:0,perfect:0});st[r.ok?"ok":"cut"]++;if(r.ok&&h[pi]===0)st.perfect++;
-  G.result={shower:pi,ok:r.ok,pts:r.pts,totals:h,hands:G.players.map(p=>p.hand.slice())};
+  G.result={shower:pi,showerName:G.players[pi].name,ok:r.ok,pts:r.pts,totals:h,hands:G.players.map(p=>p.hand.slice())};
   G.phase=G.players.some(p=>p.score>=G.cfg.limit)?"over":"roundEnd";
   if(G.phase==="over")finishMatch();
   G.log=G.players[pi].name+" called show: "+(r.ok?"successful.":"cut!")
@@ -49,7 +49,7 @@ function act(pi,a){
 function ctl(a){
   var n=G.players.length;
   if(a.t==="settings"&&G.phase==="lobby"){var c=normalize(a.cfg||{});if(c.max<n)return"Too many players already joined";G.cfg=c;return null}
-  if(a.t==="addbot"&&G.phase==="lobby"&&n<G.cfg.max){var k=G.players.filter(p=>p.bot).length+1;G.players.push({name:"Bot "+k,bot:true,score:0,hand:[]})}
+  if(a.t==="addbot"&&G.phase==="lobby"&&n<G.cfg.max){var k=G.players.filter(p=>p.bot).length+1;G.players.push({name:uniqueName("Bot "+k),bot:true,score:0,hand:[]})}
   else if(a.t==="rmbot"&&G.phase==="lobby"){for(var i=n-1;i>0;i--)if(G.players[i].bot){G.players.splice(i,1);break}}
   else if(a.t==="start"&&G.phase==="lobby"){if(n<2)return"Need at least 2 players";if(n>5&&G.cfg.decks===1)return"Use two decks for 6–10 players";if(n*5+1>G.cfg.decks*52)return"Not enough cards";startRound()}
   else if(a.t==="next"&&G.phase==="roundEnd"){G.round++;startRound()}

@@ -1,6 +1,12 @@
-# Century 2.8 — audit-corrected build
-Internal final acceptance build. Upload game files to Century-Testing root; keep public 2.1.2 unchanged. All devices should use matching versions.
+# Century 3.0 — integrated testing build
+Testing only. Public 2.1.2 remains unchanged. Deploy all game assets at the Century-Testing root, including icons. Do not deploy rollback-sw.js as sw.js except during rollback.
 
-Audit corrections: authenticated session replacement binds new connection before closing old; stale close ignored; random move tokens; pending-action feedback; valid preselection retained within round; speaking UI redraw only on change. Session key is a bearer credential: anyone possessing it can reclaim the seat. Host remains trusted.
+New: premium redesign, local QR generation (MIT QR library), room invitation links, PWA manifest and icons, scoped offline shell, install prompt. Invitation links prefill the room code; player explicitly joins. No public rooms or host migration. No new paid services.
 
-Verified on this build: 14 JS syntax checks, 8 logic and 9 updated security assertions, Claude half-open simulated reconnect reproduction now recovers and ignores late close. Full independent suite not rerun. Real browser, voice, network switch and five-device tests pending. No paid services added.
+Updates: the service worker uses the browser's normal waiting lifecycle; close all windows/tabs of this app and reopen after finishing matches. No forced update or mid-match reload. Change cache version for every deployment. First successful online installation required for offline play. PeerJS is external and multiplayer needs internet.
+
+Rollback: deploy approved 2.1.2 assets and copy rollback-sw.js to sw.js at the same scope. Keep that cleanup worker available for returning clients; verify refresh and stats preservation. Do not clear localStorage. Rollback is not browser-tested.
+
+Tests: node regression-23.cjs; node security-28.cjs; node stress-25.cjs; node test-invite.cjs. Node simulation does not validate actual browsers, camera QR scanning, PWA install, service worker lifecycle or WebRTC. Founder and independent audit required before public release.
+
+Audit revision test3: incoming guest state validation, escaped rendering and CSP; individual 60-second reconnect windows, duplicate live-peer rejection, no token rotation on same-peer live replacement, connection cap and rejected-join cleanup; human timer never calls SHOW; isolated testing history/name/scorekeeper keys (production legacy keys unchanged); departed SHOW name and starter rotation preserved; unique trimmed player names and consistent room alphabet. PeerJS SRI remains pending because CDN bytes could not be retrieved. Run `node test-audit.cjs` for targeted checks. Browser CSP, actual network, duplicate tabs, QR and offline installation still need real testing. Testing storage starts separately; previously shared history is not migrated or deleted.
