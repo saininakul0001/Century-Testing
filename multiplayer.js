@@ -1,7 +1,3 @@
-function send(a){
-  if(host){var e=hostAct(0,a);if(e)toast(e);else push()}
-  else if(conn&&conn.open&&V)conn.send({t:"act",a:{...a,token:V.token}})
-}
 /* ---------- Networking (PeerJS: room code = host peer id) ---------- */
 function onData(c,m){
   if(!m||typeof m!=="object")return;

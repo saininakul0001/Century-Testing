@@ -1,20 +1,36 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Century 2.3.1</title>
+<title>Century 2.5</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<link rel="stylesheet" href="style.css?v=230"></head>
-<body><nav style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px"><select aria-label="Table theme" onchange="document.body.dataset.theme=this.value"><option value="green">Green felt</option><option value="blue">Royal blue</option><option value="black">Black gold</option></select><select aria-label="Card back" onchange="document.body.dataset.back=this.value"><option value="red">Ruby back</option><option value="blue">Blue back</option><option value="gold">Gold back</option></select><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})">Fullscreen</button><label><input type="checkbox" onchange="document.body.classList.toggle('lowfx',this.checked)"> Reduced effects</label><a href="privacy.html">Privacy &amp; terms</a></nav><main id="app"></main><section id="voicePanel" hidden><p id="voiceStatus" role="status">Voice off</p><button id="voicePlay" type="button">Play voice audio</button><div id="voiceAudio"></div></section><div id="toast" role="status"></div>
-<aside id="roomChat" hidden><button id="chatToggle">Room chat</button><div id="chatBody" hidden><div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Message room" aria-label="Chat message" required><button>Send</button></form></div></aside><script src="common.js?v=230"></script>
-<script src="engine.js?v=230"></script>
-<script src="ai.js?v=230"></script>
-<script src="sync.js?v=230"></script>
-<script src="settings.js?v=230"></script>
-<script src="stats.js?v=230"></script>
-<script src="lobby.js?v=230"></script>
-<script src="multiplayer.js?v=230"></script>
-<script src="reconnect.js?v=230"></script>
-<script src="network.js?v=230"></script>
-<script src="cards.js?v=230"></script>
-<script src="voice.js?v=231"></script>
-<script src="chat.js?v=230"></script><script src="ui.js?v=230"></script></body></html>
+<link rel="stylesheet" href="style.css?v=250"></head>
+<body><nav class="site-nav" aria-label="Table preferences"><select aria-label="Table theme" onchange="document.body.dataset.theme=this.value"><option value="green">Green felt</option><option value="blue">Royal blue</option><option value="black">Black gold</option></select><select aria-label="Card back" onchange="document.body.dataset.back=this.value"><option value="red">Ruby back</option><option value="blue">Blue back</option><option value="gold">Gold back</option></select><button type="button" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})">Fullscreen</button><label class="nav-toggle"><input type="checkbox" onchange="document.body.classList.toggle('lowfx',this.checked)"> Reduced effects</label><a href="privacy.html">Privacy &amp; terms</a></nav><main id="app"></main>
+<div id="floatingDock"><aside id="voicePanel" aria-label="Voice chat" hidden>
+  <div class="voice-head">
+    <span class="voice-dot" id="voiceDot" aria-hidden="true"></span>
+    <span id="voiceStatus" role="status" aria-live="polite">Voice off</span>
+  </div>
+  <div id="voicePeers" class="voice-peers" aria-label="Voice participants"></div>
+  <button id="voicePlay" type="button" class="voice-play" hidden>Tap to enable audio</button>
+  <div class="voice-controls">
+    <button id="voiceMute" type="button" class="ghost" aria-pressed="false">Mute</button>
+    <button id="voiceDeafen" type="button" class="ghost" aria-pressed="false">Deafen</button>
+    <button id="voiceLeave" type="button" class="voice-leave">Leave</button>
+  </div>
+  <div id="voiceAudio" hidden aria-hidden="true"></div>
+</aside>
+
+<aside id="roomChat" hidden><button id="chatToggle" type="button">Room chat</button><div id="chatBody" hidden><div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Message room" aria-label="Chat message" required><button type="submit">Send</button></form></div></aside></div><div id="toast" role="status" aria-live="polite"></div><script src="common.js?v=250"></script>
+<script src="engine.js?v=250"></script>
+<script src="ai.js?v=250"></script>
+<script src="sync.js?v=250"></script>
+<script src="settings.js?v=250"></script>
+<script src="stats.js?v=250"></script>
+<script src="lobby.js?v=250"></script>
+<script src="multiplayer.js?v=250"></script>
+<script src="reconnect.js?v=250"></script>
+<script src="network.js?v=250"></script>
+<script src="cards.js?v=250"></script>
+<script src="voice.js?v=250"></script>
+<script src="chat.js?v=250"></script><script src="ui.js?v=250"></script></body></html>
+
