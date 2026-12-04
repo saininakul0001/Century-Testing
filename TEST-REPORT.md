@@ -1,3 +1,8 @@
 # Consolidated audit correction — test3
 Actual local Node tests: 8 logic, 9 security, 7 invitation, 21 new targeted assertions passed. 1000/1000 bot matches completed, 0 stuck/illegal/integrity failures, maximum 755 turns. Prior independent half-open simulation rerun: reconnect succeeds before old connection closes; no pause or expiry. Five-player mock transport lobby/start and invalid host state rejection tested. JS/CJS syntax checks passed.
 C-01 mitigated by schema validation, escaping and CSP; real browser exploit/CSP compatibility not yet verified. M-01 to M-06 and L-01 to L-04 addressed in source; targeted tests cover selected cases, not every edge case. M-07 partial: CSP added, SRI pending (CDN retrieval failed). No independent re-audit of this revision yet. No deployment. Real Android/Windows browser multiplayer, voice, QR, offline and update/rollback checks pending. iOS optional, not a release requirement for this private group.
+
+Test4: added guest heartbeat and host stale-link watchdog; simulated silent half-open and prior close-event recovery passed. Real network retest required. Design unchanged.
+
+## Test 5 structural redesign
+Changed index.html, ui.js, style.css and sw.js only (plus this report). 12 CSS theme palettes, several distinct material patterns, theme-dependent card backs, persistent appearance, structural launcher and lobby, chat top-left. Not a pixel-exact reproduction of concept art; card faces and opponent layout largely retained. Browser preview attempts blocked by administrator policy (file and localhost). Real layout, reconnect, installation and voice remain unverified. Node: 8 logic, 9 security, 21 audit, 7 invitation assertions passed; 1000 bot matches completed, zero stuck/illegal/integrity failures. No deployment.
