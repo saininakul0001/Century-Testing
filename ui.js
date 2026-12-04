@@ -15,7 +15,7 @@ function render(){
   if(!V&&connecting){a.innerHTML='<section><h2>Connecting to multiplayer…</h2><p>' +esc(networkStage)+'</p><p id="networkClock"></p><button type="button" data-a="cancelConnect">Cancel</button></section>';return}
   if(!V){
     var nm="";try{nm=localStorage.getItem("c-name")||""}catch(e){}
-    h=(networkMessage?'<section role="alert"><b>Connection failed</b><p>'+esc(networkMessage)+'</p></section>':'')+'<h1>Century 2.5</h1><p class="hint">Keep your hand low. Custom end score; lowest score wins.</p>'+
+    h=(networkMessage?'<section role="alert"><b>Connection failed</b><p>'+esc(networkMessage)+'</p></section>':'')+'<h1>Century 2.8</h1><p class="hint">Keep your hand low. Custom end score; lowest score wins.</p>'+
     '<section><label for="nm">Your name</label><br><input id="nm" maxlength="14" value="'+esc(nm)+'" placeholder="Name"><label> Avatar <select id="avatar"><option>♠</option><option>♥</option><option>♦</option><option>♣</option><option>★</option></select></label></section>'+
     settings(normalize())+'<section><h3>Play vs computer</h3><div class="row"><label for="nb">Computers</label><select id="nb">'+[1,2,3,4,5,6,7,8,9].map(n=>"<option>"+n+"</option>").join("")+'</select><button type="button" data-a="solo">Start</button></div></section>'+
     '<section><h3>Play with friends (up to 10)</h3><div class="row"><button type="button" data-a="create">Create room</button></div>'+
@@ -27,9 +27,8 @@ function render(){
   if(V.ended){a.innerHTML='<section><h2>'+ (V.ended.cancelled?'Match cancelled':'Winner: '+esc(V.ended.winner.join(' & ')))+'</h2><button type="button" data-a="leave">Return home</button></section>';return}
   if(V.pause){a.innerHTML='<section><h2>Game paused</h2>'+V.players.map(p=>'<p>'+esc(p.name)+' — '+(p.offline?'Offline':'Online')+' · '+p.score+'</p>').join('')+'<p id="reconnectClock"></p>'+(V.you===0&&Date.now()>=V.pause.until?'<button type="button" data-a="resumeOffline">Resume without offline players</button><button type="button" data-a="endOffline">Declare winner</button>':'')+'<button type="button" data-a="leave">Leave</button></section>';return}
   var me=V.you,my=V.players[me],mine=V.phase==="play"&&V.turn===me;
-  var key=V.round+":"+V.turn+":"+V.phase;if(key!==lastKey){sel=[];lastKey=key}
+  var key=V.round+":"+V.phase;if(key!==lastKey){sel=[];lastKey=key}
   h='<div class="top"><span>'+(V.room?"Connected room <b>"+V.room+"</b> · ":"")+"Round "+(V.round+1)+'</span><div class="row"><button type="button" class="ghost" data-a="sound">Sound '+(soundOn?'on':'off')+'</button><button type="button" class="ghost" data-a="leave">Leave</button></div></div>';
-  if(V.room&&!mic)h+='<div class="voice-bar"><button type="button" class="ghost" data-a="voice">Join voice chat</button><small>Voice is opt-in; microphone off until joined.</small></div>';
   if(V.phase==="lobby"){
     h+='<section><p class="hint">Share this Room ID with friends:</p><div class="code">'+esc(V.room||"")+'</div><button type="button" data-a="copyRoom">Copy room code</button></section><section><h3>Players ('+V.players.length+"/"+V.cfg.max+")</h3><ul>"+
     V.players.map((p,i)=>"<li>"+esc(p.name)+(p.bot?" (computer)":"")+(i===0?" · host":"")+"</li>").join("")+"</ul>";
@@ -44,7 +43,7 @@ function render(){
     h+='<div class="row hand">'+hand.map(c=>cardH(c,'data-sel="'+cid(c)+'"',sel.indexOf(cid(c))>-1?"sel":"")).join("")+"</div>";
     var m=!mine?"Waiting for "+esc(V.players[V.turn].name)+"…":!cs.length?("Choose any single card, a pair, or a valid sequence. "+(V.cfg.hints?"Higher-value throws are optional suggestions. ":"")+"Then tap the deck or a card on the table to draw."):valid(hand,cs)?"Valid throw. Now tap the deck or a card on the table.":"Not a valid throw: any single card, a pair, or 3 in a row of one suit.";
     if(pendingAction)m="Processing move — waiting for host…";
-    h+='<p class="hint">Your total: <b>'+t+"</b>. "+m+"</p>"+(mine&&cs.length?'<button type="button" class="ghost" data-a="clearSel">Clear selection</button>':"")+(mine&&t<=V.cfg.show?'<button type="button" data-a="show">Call show</button>':"")
+    h+='<p class="hint">' +(pendingAction?"Waiting for host… ":"")+'Your total: <b>'+t+"</b>. "+m+"</p>"+(mine&&cs.length?'<button type="button" class="ghost" data-a="clearSel">Clear selection</button>':"")+(mine&&t<=V.cfg.show?'<button type="button" data-a="show">Call show</button>':"")
   }else{
     var r=V.result;
     h+='<section><h3>'+esc(V.players[r.shower].name)+" called show: "+(r.ok?"successful":"cut")+'</h3><table><tr><th>Player</th><th>Hand</th><th>Total</th><th>Pts</th></tr>'+
@@ -71,7 +70,7 @@ $("app").addEventListener("click",e=>{
   var mine=V.phase==="play"&&V.turn===V.you;
   if(d.a==="voice"){toggleVoice();return}
   if(d.a==="sound"){soundOn=!soundOn;cardSound();render();return}
-  if(pendingAction&&(d.sel||d.take||["deck","show","clearSel"].includes(d.a)))return;
+  if(pendingAction&&(d.sel||d.take||["deck","show","clearSel"].includes(d.a))){toast("Waiting for host…");return;}
   if(d.a==="clearSel"){sel=[];render();return}
   if(d.sel){cardSound();var k=sel.indexOf(d.sel);if(k>-1)sel.splice(k,1);else sel.push(d.sel);render();return}
   if(d.a==="deck"||d.take){

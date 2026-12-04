@@ -39,37 +39,13 @@ body.lowfx *{animation:none!important;transition:none!important;box-shadow:none!
 
 .card{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}button:disabled{opacity:.65;cursor:wait}
 
-/* Century 2.5 Compact Voice Panel */
-.voice-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-#voicePanel{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;z-index:21;width:min(300px,calc(100vw - 24px));background:#172d26;color:#fff5db;border:1px solid #a88c56;border-radius:12px;padding:10px;box-shadow:0 6px 22px #0007;display:flex;flex-direction:column;gap:8px}
-#voicePanel[hidden],#voiceAudio,#voicePlay[hidden]{display:none}
-.voice-head{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:#f2d28c}
-.voice-dot{width:9px;height:9px;border-radius:50%;background:#6b7774;flex-shrink:0}
-#voicePanel[data-state=connecting] .voice-dot{background:#e5bd73;animation:voicePulse 1.2s infinite}
-#voicePanel[data-state=connected] .voice-dot{background:#4fc3a1}
-#voicePanel[data-state=error] .voice-dot{background:#ff8a80}
-.voice-peers{display:flex;gap:6px;flex-wrap:wrap}
-.voice-chip{font-size:.78rem;padding:3px 8px;border-radius:999px;background:#10231d;border:1px solid #60745e;color:#e0e8d4;transition:border-color .15s,box-shadow .15s}
-.voice-chip.speaking{border-color:#f5ce79;color:#fff5db;box-shadow:0 0 0 2px #f5ce7955}
-.voice-chip.muted{opacity:.65;text-decoration:line-through}
-.voice-play{width:100%;font-size:.88rem}
-.voice-controls{display:flex;gap:6px}
-.voice-controls button{flex:1;padding:8px 10px;font-size:.85rem}
-.voice-controls button.is-active{border-color:#f5ce79;background:#2a473b;color:#f5ce79}
-.voice-controls .voice-leave{background:#7a242c;color:#fff5db;border:1px solid #b54954}
-@keyframes voicePulse{50%{opacity:.35}}
-@media(max-width:640px){
-  #voicePanel{bottom:calc(68px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto}
-}
 
-
-/* Unified floating dock */
-#floatingDock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
-#floatingDock #voicePanel,#floatingDock #roomChat{position:static;pointer-events:auto;margin:0;min-width:0}
-#floatingDock #roomChat{width:min(330px,100%);margin-left:auto}
-#floatingDock #voicePanel{width:min(300px,100%)}
-.voice-controls{flex-wrap:wrap}.voice-controls button{flex:1 1 78px;min-height:44px;min-width:44px;padding:8px 6px;font-size:.82rem;white-space:nowrap;touch-action:manipulation}
-.voice-play,#chatToggle{min-height:44px;min-width:44px;touch-action:manipulation}
-@media(max-width:640px){#floatingDock{flex-direction:column;align-items:stretch;gap:8px;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}#floatingDock #voicePanel,#floatingDock #roomChat{width:100%;margin-left:0}#floatingDock #voicePanel{max-height:38dvh;overflow-y:auto}#chatLog{max-height:24dvh}}
-@media(max-width:360px){#floatingDock{left:8px;right:8px}#voicePanel{padding:8px;gap:6px}.voice-controls button{font-size:.78rem;padding:8px 4px}}
-#voicePanel button:focus-visible,#roomChat button:focus-visible,#roomChat input:focus-visible{outline:2px solid #f4d38b;outline-offset:2px}
+#voicePanel{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:25;display:flex;align-items:center;gap:0;pointer-events:none;max-width:calc(100vw - 24px)}
+#voicePanel[hidden],#voiceAudio,#voiceBar button[hidden]{display:none}
+#voiceToggle{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:50%;border:2px solid #e5bd73;color:white;background:#626b66;display:grid;place-items:center;flex-shrink:0;pointer-events:auto;touch-action:manipulation}
+#voicePanel[data-state=connected] #voiceToggle{background:#23894c}#voicePanel[data-state=muted] #voiceToggle{background:#b52c38}#voicePanel[data-state=connecting] #voiceToggle{background:#806221}#voicePanel[data-state=connected] #voiceSlash,#voicePanel[data-state=connecting] #voiceSlash{display:none}
+#voiceBar{display:flex;align-items:center;gap:4px;max-width:0;opacity:0;overflow:hidden;border-radius:999px;background:#172d26;pointer-events:none;white-space:nowrap;transition:max-width 250ms ease,opacity 250ms ease,padding 250ms ease,margin 250ms ease;box-sizing:border-box}
+#voicePanel.open #voiceBar{max-width:calc(100vw - 86px - env(safe-area-inset-left) - env(safe-area-inset-right));opacity:1;padding:4px;margin-right:6px;pointer-events:auto;overflow-x:auto}
+#voiceBar button{min-height:44px;min-width:44px;padding:6px 9px;border-radius:999px;font-size:.78rem;flex-shrink:0}#voiceBar .is-active{background:#725d32}#voiceLeave{background:#7a242c;color:white}#voicePanel button:focus-visible{outline:2px solid #f4d38b;outline-offset:-3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#voiceToggle.speaking{box-shadow:0 0 0 3px #f5ce79}
+body:has(#voicePanel:not([hidden])) .site-nav{padding-right:64px}

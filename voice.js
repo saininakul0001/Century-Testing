@@ -11,47 +11,20 @@ function voiceStateKind(){
   return 'connecting';
 }
 
+var remoteAudio=new Map();
 function renderVoiceUI(){
-  var panel=document.getElementById('voicePanel');
-  if(!panel)return;
-  panel.hidden=!mic;
-  panel.dataset.state=voiceStateKind();
-  var st=document.getElementById('voiceStatus');
-  if(st)st.textContent=voiceStatus||'Voice off';
-  var playBtn=document.getElementById('voicePlay');
-  if(playBtn)playBtn.hidden=!voiceAutoplayBlocked;
-  var muteBtn=document.getElementById('voiceMute');
-  if(muteBtn){
-    muteBtn.setAttribute('aria-pressed',String(voiceMuted));
-    muteBtn.textContent=voiceMuted?'Unmute':'Mute';
-    muteBtn.classList.toggle('is-active',voiceMuted);
-  }
-  var deafenBtn=document.getElementById('voiceDeafen');
-  if(deafenBtn){
-    deafenBtn.setAttribute('aria-pressed',String(voiceDeafened));
-    deafenBtn.textContent=voiceDeafened?'Undeafen':'Deafen';
-    deafenBtn.classList.toggle('is-active',voiceDeafened);
-  }
-  var peersEl=document.getElementById('voicePeers');
-  if(peersEl&&mic){
-    var chips=[];
-    var selfName=(V&&V.players&&V.players[V.you]?V.players[V.you].name:'You');
-    var selfSpeaking=!voiceMuted&&voiceSpeaking.has('self');
-    chips.push('<span class="voice-chip'+(selfSpeaking?' speaking':'')+(voiceMuted?' muted':'')+'">'+esc(selfName)+' (you)</span>');
-    if(V&&V.players){
-      V.players.forEach(function(p,i){
-        if(i===V.you||p.offline||!p.voiceId)return;
-        if(!voiceCalls.has(p.voiceId))return;
-        var sp=!voiceDeafened&&voiceSpeaking.has(p.voiceId);
-        chips.push('<span class="voice-chip'+(sp?' speaking':'')+'">'+esc(p.name)+'</span>');
-      });
-    }
-    peersEl.innerHTML=chips.join('');
-  }
+ const panel=document.getElementById('voicePanel'),toggle=document.getElementById('voiceToggle'),bar=document.getElementById('voiceBar');
+ panel.hidden=!(V&&V.room);if(panel.hidden){panel.classList.remove('open');bar.inert=true;bar.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');}
+ const connected=[...remoteAudio.values()].some(a=>a.srcObject?.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted)&&!a.paused);
+ const state=!mic?'disconnected':voiceMuted?'muted':connected?'connected':'connecting';
+ panel.dataset.state=state;toggle.setAttribute('aria-label','Voice chat: '+state);toggle.classList.toggle('speaking',!voiceMuted&&voiceSpeaking.has('self'));
+ document.getElementById('voiceStatus').textContent=voiceStatus;
+ for(const id of ['voiceJoin','voiceMute','voiceDeafen','voiceLeave','voicePlay'])document.getElementById(id).hidden=id==='voiceJoin'?!!mic:id==='voicePlay'?!(mic&&blockedAudio.size):!mic;
+ for(const [id,active,label,undo] of [['voiceMute',voiceMuted,'Mute','Unmute'],['voiceDeafen',voiceDeafened,'Deafen','Undeafen']]){const el=document.getElementById(id);el.textContent=active?undo:label;el.setAttribute('aria-pressed',String(active));el.classList.toggle('is-active',active);}
 }
-
 function setVoiceSpeaking(id,active){
   var key=id||'self';
+  if(voiceSpeaking.has(key)===!!active)return;
   if(active)voiceSpeaking.add(key);else voiceSpeaking.delete(key);
   renderVoiceUI();
 }
@@ -75,6 +48,7 @@ function setupVoice(){
 function dropVoice(call){
   if(voiceCalls.get(call.peer)===call)voiceCalls.delete(call.peer);
   voiceSpeaking.delete(call.peer);
+  const audio=remoteAudio.get(call.peer);if(audio){remoteAudio.delete(call.peer);blockedAudio.delete(audio);audio.srcObject=null;audio.remove();voiceAutoplayBlocked=blockedAudio.size>0;}
   try{call.close()}catch(e){}
   renderVoiceUI();
 }
@@ -88,25 +62,27 @@ function attachVoice(call){
   audio.controls=false;
   audio.hidden=true;
   audio.muted=voiceDeafened;
-  document.getElementById('voiceAudio').appendChild(audio);
+  document.getElementById('voiceAudio').appendChild(audio);remoteAudio.set(call.peer,audio);
   let timer=setTimeout(()=>{voiceNote('Voice connection timed out; retrying');dropVoice(call);cleanup()},15000);
   function cleanup(){
     clearTimeout(timer);
     if(voiceCalls.get(call.peer)===call)voiceCalls.delete(call.peer);
     voiceSpeaking.delete(call.peer);
-    blockedAudio.delete(audio);voiceAutoplayBlocked=blockedAudio.size>0;audio.remove();
+    if(remoteAudio.get(call.peer)===audio)remoteAudio.delete(call.peer);blockedAudio.delete(audio);voiceAutoplayBlocked=blockedAudio.size>0;audio.remove();
     renderVoiceUI();
   }
   call.on('stream',stream=>{
     clearTimeout(timer);
+    if(voiceCalls.get(call.peer)!==call)return;
     audio.srcObject=stream;
     audio.muted=voiceDeafened;
-    voiceNote('Voice connected');
+    voiceNote('Remote audio received');
     audio.play().then(()=>{
-      voiceAutoplayBlocked=false;
+      blockedAudio.delete(audio);voiceAutoplayBlocked=blockedAudio.size>0;
       renderVoiceUI();
     }).catch(()=>{
-      voiceAutoplayBlocked=true;
+      if(remoteAudio.get(call.peer)!==audio)return;
+      blockedAudio.add(audio);voiceAutoplayBlocked=true;
       voiceNote('Audio blocked — tap Enable audio');
     });
   });
@@ -141,7 +117,7 @@ function toggleDeafen(){
 }
 
 async function toggleVoice(){
-  if(voicePending)return;
+  if(voicePending||(!mic&&!V?.room))return;
   if(mic){
     mic.getTracks().forEach(t=>t.stop());
     mic=null;
@@ -172,18 +148,12 @@ async function toggleVoice(){
 }
 
 setInterval(syncVoice,5000);
-document.getElementById('voicePlay')?.addEventListener('click',()=>{
-  var els=[...document.querySelectorAll('#voiceAudio audio')];
-  if(!els.length){voiceAutoplayBlocked=false;renderVoiceUI();return}
-  Promise.all(els.map(a=>a.play())).then(()=>{
-    voiceAutoplayBlocked=false;
-    voiceNote('Voice connected');
-  }).catch(()=>{
-    voiceAutoplayBlocked=true;
-    voiceNote('Audio blocked — tap Enable audio again');
-  });
-});
-document.getElementById('voiceMute')?.addEventListener('click',toggleMute);
-document.getElementById('voiceDeafen')?.addEventListener('click',toggleDeafen);
-document.getElementById('voiceLeave')?.addEventListener('click',toggleVoice);
-
+document.getElementById('voicePlay').addEventListener('click',async()=>{await Promise.allSettled([...blockedAudio].map(async a=>{await a.play();blockedAudio.delete(a)}));voiceAutoplayBlocked=blockedAudio.size>0;renderVoiceUI()});
+document.getElementById('voiceToggle').addEventListener('click',function(){const panel=document.getElementById('voicePanel'),bar=document.getElementById('voiceBar');const open=panel.classList.toggle('open');bar.inert=!open;bar.setAttribute('aria-hidden',String(!open));this.setAttribute('aria-expanded',String(open))});
+document.getElementById('voiceJoin').addEventListener('click',toggleVoice);
+document.getElementById('voiceMute').addEventListener('click',toggleMute);
+document.getElementById('voiceDeafen').addEventListener('click',toggleDeafen);
+document.getElementById('voiceLeave').addEventListener('click',toggleVoice);
+// Local microphone activity only; no recording or transmission beyond existing voice calls.
+var meterContext=null,meterStream=null,meter=null,meterData=null;
+setInterval(()=>{if(!mic||voiceMuted){voiceSpeaking.delete('self');if(!mic&&meterContext){meterContext.close().catch(()=>{});meterContext=null;meterStream=null;meter=null;}return;}try{if(meterStream!==mic){if(meterContext)meterContext.close().catch(()=>{});const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;meterContext=new AC();meterStream=mic;meter=meterContext.createAnalyser();meter.fftSize=512;meterData=new Float32Array(512);meterContext.createMediaStreamSource(mic).connect(meter);meterContext.resume().catch(()=>{});}meter.getFloatTimeDomainData(meterData);setVoiceSpeaking('self',Math.sqrt(meterData.reduce((s,x)=>s+x*x,0)/meterData.length)>.035);}catch(e){}},200);

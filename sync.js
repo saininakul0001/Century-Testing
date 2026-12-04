@@ -10,13 +10,13 @@ function push(){
   render();clearTimeout(botT);if(G.pause||G.ended){clearTimeout(timerT);timerKey="";return}var k=G.phase+":"+G.serial+":"+G.round+":"+G.turn+":"+G.log;if(k!==timerKey){timerKey=k;clearTimeout(timerT);if(G.phase==="play"&&G.cfg.timer&&!G.players[G.turn].bot)timerT=setTimeout(()=>{botMove();advanceToken();push()},G.cfg.timer*1000)}
   if(G.phase==="play"&&G.players[G.turn].bot)botT=setTimeout(()=>{botMove();advanceToken();push()},1200)
 }
-function advanceToken(){G.moveToken=G.moveToken==null?rand(4294967296):G.moveToken+1}
+function advanceToken(){let previous=G.moveToken;do{G.moveToken=rand(4294967296)}while(G.moveToken===previous)}
 var pendingAction=null,pendingTimer=null,requestSerial=0;
 function clearPending(){clearTimeout(pendingTimer);pendingAction=null}
 function send(a){
  if(host){var e=hostAct(0,a);if(e)toast(e);else{advanceToken();push()}return}
  if(!conn||!conn.open||!V){toast('Not connected to host');return}
- if(pendingAction)return;
+ if(pendingAction){toast("Waiting for host…");return;}
  var token=V.token,request=++requestSerial;pendingAction={token,request};
  try{conn.send({t:'act',a:{...a,token},request})}catch(e){clearPending();toast('Move not sent. Try again.');return}
  pendingTimer=setTimeout(()=>{clearPending();render();toast('No host response. Check your turn and retry.')},8000);render();
